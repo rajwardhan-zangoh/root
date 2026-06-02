@@ -1,5 +1,5 @@
-import apiClient from '../../../services/apiClient'
-import type { Item, PaginatedItems } from '../../../types'
+import apiClient from '../../services/apiClient'
+import type { Item, PaginatedItems } from '../../types'
 
 interface FetchItemsParams {
   page: number

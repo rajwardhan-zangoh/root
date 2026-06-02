@@ -13,6 +13,7 @@ const FileManager = () => {
   const [uploadProgress, setUploadProgress] = useState<number>(0)
   const [uploadingFile, setUploadingFile] = useState<string>('')
   const [deleteTarget, setDeleteTarget] = useState<FileRecord | null>(null)
+  const [searchQuery, setSearchQuery] = useState<string>('')
 
   const filesQuery = useFiles()
   const downloadMutation = useDownloadFile()
@@ -37,6 +38,13 @@ const FileManager = () => {
     })
   }
 
+  const allFiles = filesQuery.data ?? []
+  const filteredFiles = searchQuery.trim()
+    ? allFiles.filter((f) =>
+        f.filename.toLowerCase().includes(searchQuery.trim().toLowerCase())
+      )
+    : allFiles
+
   return (
     <div className="space-y-6">
       <section className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
@@ -53,24 +61,64 @@ const FileManager = () => {
       {uploadingFile ? <UploadProgress filename={uploadingFile} progress={uploadProgress} /> : null}
 
       <section className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.28em] text-slate-500">Uploaded files</p>
             <h3 className="text-xl font-semibold text-white">Your files</h3>
           </div>
-          <span className="rounded-2xl bg-slate-800 px-4 py-2 text-sm text-slate-400">{filesQuery.data?.length ?? 0} files</span>
+
+          <div className="flex items-center gap-3">
+            {/* Search bar */}
+            <div className="relative">
+              <span
+                className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-slate-400"
+                style={{ lineHeight: 1 }}
+              >
+                search
+              </span>
+              <input
+                id="file-search-input"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search files…"
+                className="h-10 w-52 rounded-2xl border border-slate-700 bg-slate-800 pl-9 pr-9 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+              />
+              {searchQuery && (
+                <button
+                  id="file-search-clear-btn"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
+                  title="Clear search"
+                >
+                  <span className="material-symbols-outlined text-[16px]" style={{ lineHeight: 1 }}>close</span>
+                </button>
+              )}
+            </div>
+
+            <span className="rounded-2xl bg-slate-800 px-4 py-2 text-sm text-slate-400">
+              {filteredFiles.length}{searchQuery ? `/${allFiles.length}` : ''} files
+            </span>
+          </div>
         </div>
+
         {filesQuery.isPending ? (
           <p className="text-sm text-slate-400">Loading files…</p>
         ) : (
           <FileList
-            files={filesQuery.data ?? []}
+            files={filteredFiles}
             onDownload={(id) => downloadMutation.mutate(id)}
             onDelete={(id) => {
-              const file = filesQuery.data?.find((item) => item.id === id)
+              const file = allFiles.find((item) => item.id === id)
               if (file) setDeleteTarget(file)
             }}
           />
+        )}
+
+        {!filesQuery.isPending && searchQuery && filteredFiles.length === 0 && (
+          <p className="mt-4 text-center text-sm text-slate-500">
+            No files match "<span className="text-slate-300">{searchQuery}</span>"
+          </p>
         )}
       </section>
 

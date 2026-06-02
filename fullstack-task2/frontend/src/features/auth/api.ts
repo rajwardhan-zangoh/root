@@ -1,5 +1,5 @@
-import apiClient from '../../../services/apiClient'
-import type { AuthResponse, User } from '../../../types'
+import apiClient from '../../services/apiClient'
+import type { AuthResponse, User } from '../../types'
 
 export const loginUser = async (payload: { email: string; password: string }) => {
   const response = await apiClient.post<AuthResponse>('/users/login', payload)

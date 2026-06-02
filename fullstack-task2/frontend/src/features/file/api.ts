@@ -1,5 +1,6 @@
-import apiClient from '../../../services/apiClient'
-import type { FileRecord, UploadResponse } from '../../../types'
+import apiClient from '../../services/apiClient'
+import type { FileRecord, UploadResponse } from '../../types'
+import type { AxiosProgressEvent } from 'axios'
 
 export const fetchFiles = async () => {
   const response = await apiClient.get<FileRecord[]>('/files')
@@ -9,7 +10,7 @@ export const fetchFiles = async () => {
 export const uploadFile = async (formData: FormData, onUploadProgress: (progress: number) => void) => {
   const response = await apiClient.post<UploadResponse>('/files/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
-    onUploadProgress: (event) => {
+    onUploadProgress: (event: AxiosProgressEvent) => {
       if (event.total) {
         onUploadProgress(Math.round((event.loaded * 100) / event.total))
       }
